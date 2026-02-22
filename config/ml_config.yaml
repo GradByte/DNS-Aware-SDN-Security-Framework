@@ -1,0 +1,222 @@
+# Machine Learning Configuration
+
+# General ML Settings
+general:
+  random_seed: 42
+  n_jobs: -1              # Use all CPU cores
+  
+# Dataset Configuration
+datasets:
+  split_ratio: 0.8        # 80% train, 20% test
+  validation_split: 0.2   # 20% of training for validation
+  
+  # Class balancing
+  balance_method: "smote" # smote, random_oversample, random_undersample, none
+  
+  # Paths
+  raw_dir: "datasets/raw"
+  processed_dir: "datasets/processed"
+
+# Plain DNS Malicious Detection (Module B)
+plain_dns:
+  enabled: true
+  
+  # Labels
+  labels:
+    benign: 0
+    malicious: 1
+  
+  # Feature engineering
+  features:
+    domain:
+      - domain_length
+      - shannon_entropy
+      - num_labels
+      - max_label_length
+      - vowel_ratio
+      - digit_ratio
+      - hyphen_count
+      - underscore_count
+      - consonant_ratio
+      - hex_ratio
+      - longest_consonant_sequence
+      - ngram_score_2
+      - ngram_score_3
+    
+    behavioral:
+      - query_rate
+      - nxdomain_ratio
+      - unique_domain_ratio
+      - txt_record_ratio
+      - query_response_size_ratio
+      - inter_arrival_time_mean
+      - inter_arrival_time_std
+      - query_diversity
+      - subdomain_depth
+      - failed_query_ratio
+  
+  # Models to train
+  models:
+    random_forest:
+      enabled: true
+      params:
+        n_estimators: 200
+        max_depth: 20
+        min_samples_split: 5
+        min_samples_leaf: 2
+        max_features: "sqrt"
+        class_weight: "balanced"
+    
+    xgboost:
+      enabled: true
+      params:
+        n_estimators: 200
+        max_depth: 10
+        learning_rate: 0.1
+        subsample: 0.8
+        colsample_bytree: 0.8
+        scale_pos_weight: 1
+        gamma: 0.1
+        min_child_weight: 1
+    
+    lightgbm:
+      enabled: true
+      params:
+        n_estimators: 200
+        max_depth: 15
+        learning_rate: 0.1
+        num_leaves: 31
+        subsample: 0.8
+        colsample_bytree: 0.8
+        class_weight: "balanced"
+  
+  # Training
+  training:
+    cross_validation: 5
+    hyperparameter_tuning: false
+    early_stopping_rounds: 20
+  
+  # Model selection
+  selection:
+    metric: "f1"          # accuracy, precision, recall, f1, roc_auc
+    
+  # Deployment
+  deployment:
+    model_path: "models/plain_dns_classifier.pkl"
+    scaler_path: "models/plain_dns_scaler.pkl"
+    feature_names_path: "models/plain_dns_features.pkl"
+
+# Encrypted DNS Malicious Detection (Module C)
+encrypted_dns:
+  enabled: true
+  
+  # Labels
+  labels:
+    benign: 0
+    malicious: 1
+  
+  # Flow-based features (NO payload inspection)
+  features:
+    temporal:
+      - flow_duration
+      - packet_count
+      - byte_count
+      - packet_rate
+      - byte_rate
+    
+    statistical:
+      - mean_packet_size
+      - std_packet_size
+      - min_packet_size
+      - max_packet_size
+      - mean_iat            # inter-arrival time
+      - std_iat
+      - min_iat
+      - max_iat
+    
+    directional:
+      - upstream_bytes
+      - downstream_bytes
+      - upstream_packets
+      - downstream_packets
+      - byte_ratio          # upstream/downstream
+      - packet_ratio
+    
+    behavioral:
+      - burstiness
+      - flow_idle_time
+      - active_time_ratio
+      - tls_handshake_size  # if visible
+      - is_known_doh_provider
+      - is_known_dot_provider
+  
+  # Models
+  models:
+    random_forest:
+      enabled: true
+      params:
+        n_estimators: 200
+        max_depth: 25
+        min_samples_split: 5
+        min_samples_leaf: 2
+        max_features: "sqrt"
+        class_weight: "balanced"
+    
+    xgboost:
+      enabled: true
+      params:
+        n_estimators: 200
+        max_depth: 12
+        learning_rate: 0.1
+        subsample: 0.8
+        colsample_bytree: 0.8
+        scale_pos_weight: 1
+        gamma: 0.1
+    
+    lightgbm:
+      enabled: true
+      params:
+        n_estimators: 200
+        max_depth: 18
+        learning_rate: 0.1
+        num_leaves: 31
+        subsample: 0.8
+        colsample_bytree: 0.8
+  
+  # Training
+  training:
+    cross_validation: 5
+    hyperparameter_tuning: false
+    early_stopping_rounds: 20
+  
+  # Model selection
+  selection:
+    metric: "f1"
+    
+  # Deployment
+  deployment:
+    model_path: "models/encrypted_dns_classifier.pkl"
+    scaler_path: "models/encrypted_dns_scaler.pkl"
+    feature_names_path: "models/encrypted_dns_features.pkl"
+
+# Evaluation Metrics
+evaluation:
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1_score
+    - roc_auc
+    - confusion_matrix
+    - classification_report
+  
+  # Plots to generate
+  plots:
+    - confusion_matrix
+    - roc_curve
+    - precision_recall_curve
+    - feature_importance
+    - learning_curve
+  
+  output_dir: "results/evaluation"
+

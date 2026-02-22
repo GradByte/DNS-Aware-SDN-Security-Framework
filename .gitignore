@@ -1,0 +1,94 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# Environments
+.env
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Internal Documentation (not for public repo)
+BUGFIXES.md
+BUGFIX_*.md
+ARCHITECTURE.md
+PROJECT_OVERVIEW.md
+RESULTS_ANALYSIS.md
+DATASET_STATUS.md
+
+# Datasets (large files - all ignored)
+datasets/raw/**
+datasets/processed/**
+!datasets/raw/.gitkeep
+!datasets/processed/.gitkeep
+!datasets/README_DATASETS.md
+
+# Models (all trained models ignored)
+models/**
+!models/.gitkeep
+!models/README.md
+
+# Results (all generated files ignored)
+results/
+!results/.gitkeep
+!results/logs/.gitkeep
+!results/metrics/.gitkeep
+!results/captures/.gitkeep
+!results/evaluation/.gitkeep
+!results/figures/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Mininet
+*.pyc
+*.log
+
+# Mininet and OVS temporary files
+*.ovs
+*.db
+ovs-vswitchd.pid
+ovsdb-server.pid
+
+# Temporary files and test scripts
+tmp/
+temp/
+*.tmp
+test_*.py
+debug_*.py
+temp_*.sh
+.bash_history
+

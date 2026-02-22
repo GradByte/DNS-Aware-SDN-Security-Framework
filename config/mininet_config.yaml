@@ -1,0 +1,197 @@
+# Mininet Network Topology Configuration
+
+# Network Topology
+topology:
+  name: "DNS-Security-Testbed"
+  type: "tree"           # tree, linear, single, custom
+  
+  # Hosts
+  hosts:
+    count: 10
+    naming: "h"          # h1, h2, h3, ...
+    
+  # Switches
+  switches:
+    count: 3
+    naming: "s"          # s1, s2, s3, ...
+    type: "ovs"          # Open vSwitch
+    protocol: "OpenFlow13"
+    
+  # Controller
+  controller:
+    type: "remote"
+    ip: "127.0.0.1"
+    port: 6653
+  
+  # Links
+  links:
+    bandwidth: 100       # Mbps
+    delay: "5ms"
+    loss: 0              # packet loss percentage
+    max_queue_size: 1000
+
+# DNS Servers
+dns_servers:
+  legitimate:
+    - ip: "10.0.0.100"
+      name: "dns1"
+      type: "authoritative"
+    
+    - ip: "10.0.0.101"
+      name: "dns2"
+      type: "recursive"
+  
+  # DoH/DoT Providers (simulated)
+  encrypted:
+    - ip: "1.1.1.1"      # Cloudflare
+      name: "cloudflare-doh"
+      type: "doh"
+    
+    - ip: "8.8.8.8"      # Google
+      name: "google-doh"
+      type: "doh"
+
+# Traffic Generation
+traffic:
+  # Normal/Benign Traffic
+  benign:
+    enabled: true
+    duration: 300        # seconds
+    hosts: [1, 2, 3, 4, 5]
+    
+    dns_queries:
+      rate: 10           # queries per second per host
+      domains_file: "datasets/raw/alexa/top-1m.csv"
+      query_types: ["A", "AAAA", "MX", "TXT"]
+      distribution: [0.7, 0.2, 0.05, 0.05]  # probability distribution
+    
+    encrypted_dns:
+      enabled: true
+      rate: 5            # queries per second
+      protocol: "doh"    # doh or dot
+  
+  # Background Traffic (HTTP, HTTPS, etc.)
+  background:
+    enabled: true
+    http_rate: 50        # requests per second
+    https_rate: 100
+
+# Attack Scenarios
+attacks:
+  # Scenario 1: DNS Amplification
+  amplification:
+    enabled: true
+    duration: 60         # seconds
+    attacker_host: 6
+    victim_ip: "10.0.0.5"
+    dns_server: "10.0.0.100"
+    
+    attack_params:
+      rate: 1000         # queries per second
+      spoofed_source: true
+      query_type: "ANY"
+      amplification_factor: 50  # target amplification ratio
+  
+  # Scenario 2: DNS Exfiltration
+  exfiltration:
+    enabled: true
+    duration: 120        # seconds
+    attacker_host: 7
+    
+    attack_params:
+      rate: 20           # queries per second
+      data_size: 1024    # bytes to exfiltrate
+      encoding: "hex"    # hex, base64, base32
+      subdomain_length: 63
+      domain: "attacker-c2.com"
+  
+  # Scenario 3: DGA-based Infiltration
+  dga:
+    enabled: true
+    duration: 120        # seconds
+    attacker_host: 8
+    
+    attack_params:
+      rate: 50           # DGA queries per second
+      dga_algorithm: "cryptolocker"
+      domains_per_interval: 100
+      nxdomain_ratio: 0.95  # most DGA domains don't resolve
+  
+  # Scenario 4: Encrypted Malicious Traffic (DoH C2)
+  encrypted_malicious:
+    enabled: true
+    duration: 120        # seconds
+    attacker_host: 9
+    
+    attack_params:
+      protocol: "doh"
+      rate: 30           # requests per second
+      c2_server: "10.0.0.100"  # Use DNS server IP as fake DoH server (internal Mininet IP)
+      data_exfil_size: 512  # bytes per request
+      flow_pattern: "bursty"
+  
+  # Scenario 5: Mixed Attack
+  mixed:
+    enabled: true
+    duration: 180        # seconds
+    # Combine multiple attacks simultaneously
+    concurrent_attacks:
+      - amplification
+      - dga
+      - encrypted_malicious
+
+# Experimental Scenarios
+experiments:
+  # Baseline (no attack)
+  baseline:
+    duration: 300
+    collect_metrics: true
+  
+  # Individual attack scenarios
+  scenarios:
+    - name: "amplification_attack"
+      attacks: ["amplification"]
+      duration: 120
+      
+    - name: "exfiltration_attack"
+      attacks: ["exfiltration"]
+      duration: 120
+      
+    - name: "dga_attack"
+      attacks: ["dga"]
+      duration: 120
+      
+    - name: "encrypted_attack"
+      attacks: ["encrypted_malicious"]
+      duration: 120
+      
+    - name: "mixed_attack"
+      attacks: ["amplification", "dga", "encrypted_malicious"]
+      duration: 180
+  
+  # Metrics collection
+  metrics:
+    interval: 1          # seconds
+    collect:
+      - bandwidth
+      - packet_rate
+      - latency
+      - packet_loss
+      - flow_count
+      - cpu_usage
+      - memory_usage
+
+# Traffic Capture
+capture:
+  enabled: true
+  interface: "s1-eth1"   # capture on switch interface
+  output_dir: "results/captures"
+  rotation_size: 100     # MB - rotate capture files
+  filter: ""             # tcpdump filter (empty = capture all)
+
+# Logging
+logging:
+  level: "INFO"
+  file: "results/logs/mininet.log"
+  console: true
+
